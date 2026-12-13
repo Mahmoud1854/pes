@@ -5,7 +5,7 @@ import {
   playerCards,
   managerCards,
 } from "./cards.js";
-import { loadState, updateState } from "./storage.js";
+import { loadState, updateState, BENCH_SIZE } from "./storage.js";
 import { initSharedUI } from "./ui.js";
 
 const FORMATION = [
@@ -51,6 +51,7 @@ async function boot() {
     app.state = loadState();
     app.ownedIds = new Set(app.state.ownedCardIds);
     cleanLineup();
+    cleanBench();
     renderLineup();
   } catch (error) {
     console.error("Lineup could not start.", error);
@@ -114,9 +115,49 @@ function cleanLineup() {
   });
 }
 
+function benchSlots(state = app.state) {
+  const raw = Array.isArray(state.bench) ? state.bench : [];
+
+  return Array.from({ length: BENCH_SIZE }, (_, index) =>
+    Number.isInteger(raw[index]) ? raw[index] : null
+  );
+}
+
+function cleanBench() {
+  const raw = Array.isArray(app.state.bench) ? app.state.bench : [];
+  const xiIds = new Set(
+    Object.values(app.state.lineup).filter(Number.isInteger)
+  );
+  const playerIds = new Set(app.cards.map((card) => card.id));
+  const seen = new Set();
+
+  const cleaned = Array.from({ length: BENCH_SIZE }, (_, index) => {
+    const cardId = raw[index];
+    if (!Number.isInteger(cardId) || seen.has(cardId)) return null;
+    if (!playerIds.has(cardId) || !app.ownedIds.has(cardId)) return null;
+    if (xiIds.has(cardId)) return null;
+
+    seen.add(cardId);
+    return cardId;
+  });
+
+  const unchanged =
+    cleaned.length === raw.length &&
+    cleaned.every((cardId, index) => cardId === raw[index]);
+
+  if (unchanged) {
+    app.state.bench = cleaned;
+    return;
+  }
+
+  app.state = updateState((state) => {
+    state.bench = cleaned;
+    return state;
+  });
+}
+
 function renderLineup() {
   root.removeAttribute("aria-busy");
-
   const cardById = new Map(app.cards.map((card) => [card.id, card]));
   const lineup = app.state.lineup;
   const selected = FORMATION.map((slot) =>
@@ -144,6 +185,12 @@ function renderLineup() {
       </div>
     `;
   }).join("");
+
+  const bench = benchSlots();
+  const benchFilled = bench.filter((cardId) => cardById.has(cardId)).length;
+  const benchMarkup = Array.from({ length: BENCH_SIZE }, (_, index) =>
+    renderBenchSlot(index, cardById, bench)
+  ).join("");
 
   root.innerHTML = `
     <div class="lineup-summary">
@@ -183,6 +230,35 @@ function renderLineup() {
       ${rows}
     </div>
 
+    <section class="lineup-bench" aria-labelledby="bench-title">
+      <div class="lineup-bench__head">
+        <div class="lineup-bench__copy">
+          <p class="eyebrow">
+            <span class="eyebrow__dot" aria-hidden="true"></span>
+            Squad
+            <span class="eyebrow__separator" aria-hidden="true">/</span>
+            Bench
+          </p>
+          <h2 class="lineup-bench__title" id="bench-title">Bench</h2>
+          <p class="lineup-bench__hint">
+            ${benchFilled} of ${BENCH_SIZE} named. The bench does not change the team rating.
+          </p>
+        </div>
+        <button
+          class="btn btn--ghost lineup-bench__clear"
+          type="button"
+          data-clear-bench
+          ${benchFilled === 0 ? "disabled" : ""}
+        >
+          Clear bench
+        </button>
+      </div>
+
+      <div class="lineup-bench__row">
+        ${benchMarkup}
+      </div>
+    </section>
+
     <div class="lineup-manager">
       <div class="lineup-manager__copy">
         <p class="eyebrow">
@@ -220,6 +296,16 @@ function renderLineup() {
   root
     .querySelector("[data-clear-lineup]")
     ?.addEventListener("click", clearLineup);
+
+  root.querySelectorAll("[data-bench-slot]").forEach((button) => {
+    button.addEventListener("click", () =>
+      openBenchPicker(Number(button.dataset.benchSlot))
+    );
+  });
+
+  root
+    .querySelector("[data-clear-bench]")
+    ?.addEventListener("click", clearBench);
 }
 
 function renderManagerSlot(manager) {
@@ -307,6 +393,50 @@ function renderSlot(slot, cardById) {
   `;
 }
 
+function renderBenchSlot(index, cardById, bench) {
+  const card = cardById.get(bench[index]);
+  const label = `Bench ${index + 1}`;
+
+  if (!card) {
+    return `
+      <button
+        class="bench-slot is-empty"
+        type="button"
+        data-bench-slot="${index}"
+        aria-label="${label}: empty. Choose a card."
+      >
+        <span class="bench-slot__plus" aria-hidden="true">+</span>
+        <span class="bench-slot__label">${label}</span>
+      </button>
+    `;
+  }
+
+  const isUnique = card.type === "unique";
+
+  return `
+    <button
+      class="bench-slot is-filled ${isUnique ? "is-unique" : ""}"
+      type="button"
+      data-bench-slot="${index}"
+      aria-label="${label}: ${escapeHtml(card.name)}, rated ${
+        card.rating
+      }. Change card."
+    >
+      <img
+        class="bench-slot__image"
+        src="${cardImageUrl(card)}"
+        alt=""
+        width="470"
+        height="660"
+        loading="lazy"
+      />
+      <span class="bench-slot__shade" aria-hidden="true"></span>
+      <span class="bench-slot__rating">${card.rating}</span>
+      <span class="bench-slot__name">${escapeHtml(card.name)}</span>
+    </button>
+  `;
+}
+
 function ensurePicker() {
   if (app.picker) return app.picker;
 
@@ -377,11 +507,13 @@ function openPicker(slotId) {
   if (!slot) return;
 
   const currentId = app.state.lineup[slotId];
-  const usedIds = new Set(
-    Object.entries(app.state.lineup)
+  const benchIds = new Set(benchSlots().filter(Number.isInteger));
+  const usedIds = new Set([
+    ...Object.entries(app.state.lineup)
       .filter(([key]) => key !== slotId)
-      .map(([, cardId]) => cardId)
-  );
+      .map(([, cardId]) => cardId),
+    ...benchIds,
+  ]);
 
   const cards = app.cards
     .filter((card) => app.ownedIds.has(card.id))
@@ -402,6 +534,7 @@ function openPicker(slotId) {
     currentId,
     cards,
     usedIds,
+    usedLabel: (cardId) => (benchIds.has(cardId) ? "On bench" : "In XI"),
     removeLabel: "Remove from this slot",
     emptyTitle: "You don't own any cards yet.",
     emptyAction: { label: "Open a pack", href: "./store.html" },
@@ -444,6 +577,7 @@ function openPickerPanel({
   currentId,
   cards,
   usedIds,
+  usedLabel = () => "In XI",
   removeLabel,
   emptyTitle,
   emptyHint = "",
@@ -470,7 +604,12 @@ function openPickerPanel({
     cards.length > 0
       ? cards
           .map((card) =>
-            renderPickerCard(card, currentId, usedIds.has(card.id))
+            renderPickerCard(
+              card,
+              currentId,
+              usedIds.has(card.id),
+              usedLabel(card.id)
+            )
           )
           .join("")
       : `
@@ -500,13 +639,13 @@ function openPickerPanel({
   if (!dialog.open) dialog.showModal();
 }
 
-function renderPickerCard(card, currentId, isUsed) {
+function renderPickerCard(card, currentId, isUsed, usedLabel = "In XI") {
   const isCurrent = card.id === currentId;
   const isManager = card.type === "manager";
   const status = isCurrent
     ? "Selected"
     : isUsed
-      ? "In XI"
+      ? usedLabel
       : isManager
         ? "Manager"
         : `#${card.rating}`;
@@ -533,7 +672,11 @@ function renderPickerCard(card, currentId, isUsed) {
       data-pick-card="${card.id}"
       ${isUsed ? "disabled" : ""}
       aria-label="${aria}${
-        isCurrent ? ", currently selected" : isUsed ? ", already in the XI" : ""
+        isCurrent
+          ? ", currently selected"
+          : isUsed
+            ? `, ${usedLabel.toLowerCase()}`
+            : ""
       }"
     >
       <span class="picker-card__thumb">
@@ -566,6 +709,9 @@ function assignCard(slotId, cardId) {
 
     lineup[slotId] = cardId;
     state.lineup = lineup;
+    state.bench = benchSlots(state).map((id) =>
+      id === cardId ? null : id
+    );
     return state;
   });
 
@@ -614,6 +760,95 @@ function clearLineup() {
 
   app.state = updateState((state) => {
     state.lineup = {};
+    return state;
+  });
+
+  renderLineup();
+}
+
+function openBenchPicker(index) {
+  if (!Number.isInteger(index) || index < 0 || index >= BENCH_SIZE) return;
+
+  const bench = benchSlots();
+  const currentId = bench[index] ?? undefined;
+  const xiIds = new Set(
+    Object.values(app.state.lineup).filter(Number.isInteger)
+  );
+  const otherBenchIds = new Set(
+    bench.filter((cardId, slot) => slot !== index && Number.isInteger(cardId))
+  );
+  const usedIds = new Set([...xiIds, ...otherBenchIds]);
+
+  const cards = app.cards
+    .filter((card) => app.ownedIds.has(card.id))
+    .sort((a, b) => {
+      if (a.id === currentId) return -1;
+      if (b.id === currentId) return 1;
+
+      const aUsed = usedIds.has(a.id);
+      const bUsed = usedIds.has(b.id);
+      if (aUsed !== bUsed) return aUsed ? 1 : -1;
+
+      return b.rating - a.rating || a.name.localeCompare(b.name);
+    });
+
+  openPickerPanel({
+    slotLabel: `Bench ${index + 1}`,
+    title: `Choose a card for bench ${index + 1}`,
+    currentId,
+    cards,
+    usedIds,
+    usedLabel: (cardId) => (xiIds.has(cardId) ? "In XI" : "On bench"),
+    removeLabel: "Remove from the bench",
+    emptyTitle: "You don't own any cards yet.",
+    emptyAction: { label: "Open a pack", href: "./store.html" },
+    onPick: (cardId) => assignBenchCard(index, cardId),
+    onRemove: () => clearBenchSlot(index),
+  });
+}
+
+function assignBenchCard(index, cardId) {
+  if (!app.ownedIds.has(cardId)) return;
+  if (!app.cards.some((card) => card.id === cardId)) return;
+
+  app.state = updateState((state) => {
+    const lineup = normalizeLineup(state.lineup);
+    Object.keys(lineup).forEach((key) => {
+      if (lineup[key] === cardId) delete lineup[key];
+    });
+    state.lineup = lineup;
+
+    const bench = benchSlots(state);
+    bench.forEach((id, slot) => {
+      if (id === cardId) bench[slot] = null;
+    });
+    bench[index] = cardId;
+    state.bench = bench;
+    return state;
+  });
+
+  renderLineup();
+}
+
+function clearBenchSlot(index) {
+  if (!Number.isInteger(index)) return;
+
+  app.state = updateState((state) => {
+    const bench = benchSlots(state);
+    bench[index] = null;
+    state.bench = bench;
+    return state;
+  });
+
+  renderLineup();
+}
+
+function clearBench() {
+  if (!benchSlots().some((cardId) => Number.isInteger(cardId))) return;
+  if (!window.confirm("Clear all seven bench slots?")) return;
+
+  app.state = updateState((state) => {
+    state.bench = [];
     return state;
   });
 

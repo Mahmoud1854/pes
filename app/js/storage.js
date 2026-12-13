@@ -1,11 +1,14 @@
 const STORAGE_KEY = "ffc.state.v1";
 
+export const BENCH_SIZE = 7;
+
 export function createDefaultState() {
   return {
     version: 1,
     coins: 0,
     ownedCardIds: [],
     lineup: {},
+    bench: [],
     managerId: null,
     trivia: {
       date: null,
@@ -33,10 +36,23 @@ function normalizeClaimedQuestTiers(raw) {
   );
 }
 
+function normalizeBench(raw) {
+  if (!Array.isArray(raw)) return [];
+
+  const seen = new Set();
+
+  return raw.slice(0, BENCH_SIZE).map((cardId) => {
+    if (!Number.isInteger(cardId) || seen.has(cardId)) return null;
+    seen.add(cardId);
+    return cardId;
+  });
+}
+
 function needsMigration(raw) {
   return (
     typeof raw.welcomeCardClaimed !== "boolean" ||
     !Array.isArray(raw.openedPackages) ||
+    !Array.isArray(raw.bench) ||
     !(raw.managerId === null || Number.isInteger(raw.managerId)) ||
     !raw.claimedQuestTiers ||
     typeof raw.claimedQuestTiers !== "object" ||
@@ -78,6 +94,7 @@ function normalizeState(raw) {
       raw.lineup && typeof raw.lineup === "object" && !Array.isArray(raw.lineup)
         ? { ...raw.lineup }
         : {},
+    bench: normalizeBench(raw.bench),
     managerId: Number.isInteger(raw.managerId) ? raw.managerId : null,
     trivia: {
       date: typeof trivia.date === "string" ? trivia.date : fallback.trivia.date,
