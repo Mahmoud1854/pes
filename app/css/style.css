@@ -1339,6 +1339,12 @@ button {
   width: min(160px, 42vw);
 }
 
+.package-card .btn {
+  gap: 7px;
+  padding: 0 12px;
+  font-size: 13px;
+}
+
 .package-facts {
   display: grid;
   gap: 8px;
@@ -1375,7 +1381,7 @@ button {
 
 @media (min-width: 900px) {
   .package-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
   }
 
   .package-card .pack-visual__card {

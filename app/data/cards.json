@@ -265,5 +265,140 @@
     "rating": 101,
     "type": "unique",
     "image": "cards/vini%20jr%20%28uniqe%20card%29.jpg"
+  },
+  {
+    "id": 31,
+    "name": "Mason Mount",
+    "club": "Manchester United",
+    "position": "AMF",
+    "rating": 75,
+    "type": "basic",
+    "image": "cards/mason%20mount.jpg"
+  },
+  {
+    "id": 32,
+    "name": "Antony",
+    "club": "Inter",
+    "position": "CM",
+    "rating": 109,
+    "type": "basic",
+    "image": "cards/antony%20%28ballon%20dor%29.jpg"
+  },
+  {
+    "id": 33,
+    "name": "Daniel Muñoz",
+    "club": "Crystal Palace",
+    "position": "RB",
+    "rating": 77,
+    "type": "basic",
+    "image": "cards/daniel%20munoz.jpg"
+  },
+  {
+    "id": 34,
+    "name": "Karim Benzema",
+    "club": "Al Hilal",
+    "position": "CF",
+    "rating": 81,
+    "type": "basic",
+    "image": "cards/karim%20benzema.jpg"
+  },
+  {
+    "id": 35,
+    "name": "Micky van de Ven",
+    "club": "Tottenham Hotspur",
+    "position": "CB",
+    "rating": 79,
+    "type": "basic",
+    "image": "cards/micky%20van%20de%20ven.jpg"
+  },
+  {
+    "id": 36,
+    "name": "Destiny Udogie",
+    "club": "Tottenham Hotspur",
+    "position": "LB",
+    "rating": 82,
+    "type": "basic",
+    "image": "cards/destiny%20udogie.jpg"
+  },
+  {
+    "id": 37,
+    "name": "Jason",
+    "club": "Bayern Munich",
+    "position": "LW",
+    "rating": 110,
+    "type": "basic",
+    "image": "cards/jason%20%28ballon%20dor%29.jpg"
+  },
+  {
+    "id": 38,
+    "name": "Savinho",
+    "club": "Manchester City",
+    "position": "RWF",
+    "rating": 78,
+    "type": "basic",
+    "image": "cards/savinho.jpg"
+  },
+  {
+    "id": 39,
+    "name": "Erling Haaland",
+    "club": "Manchester City",
+    "position": "CF",
+    "rating": 84,
+    "type": "basic",
+    "image": "cards/erling%20haaland.jpg"
+  },
+  {
+    "id": 40,
+    "name": "Cédric Kipré",
+    "club": "Ipswich Town",
+    "position": "CB",
+    "rating": 73,
+    "type": "basic",
+    "image": "cards/cedric%20kipre.jpg"
+  },
+  {
+    "id": 41,
+    "name": "Antoine Semenyo",
+    "club": "Manchester City",
+    "position": "RWF",
+    "rating": 81,
+    "type": "basic",
+    "image": "cards/antoine%20semenyo.jpg"
+  },
+  {
+    "id": 42,
+    "name": "P. E. Aubameyang",
+    "club": "Deportivo La Coruña",
+    "position": "CF",
+    "rating": 77,
+    "type": "basic",
+    "image": "cards/pierre-emerick%20aubameyang.jpg"
+  },
+  {
+    "id": 43,
+    "name": "Rodri",
+    "club": "Manchester City",
+    "position": "DMF",
+    "rating": 83,
+    "type": "basic",
+    "image": "cards/rodri.jpg"
+  },
+  {
+    "id": 44,
+    "name": "Ahmed",
+    "club": "Pyramids FC",
+    "position": "ST",
+    "rating": 108,
+    "type": "basic",
+    "image": "cards/ahmed%20%28ballon%20dor%29.jpg"
+  },
+  {
+    "id": 45,
+    "name": "Reece James",
+    "club": "Chelsea",
+    "position": "RB",
+    "rating": 79,
+    "type": "basic",
+    "image": "cards/reece%20james.jpg"
   }
 ]

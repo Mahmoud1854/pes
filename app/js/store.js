@@ -93,6 +93,9 @@ function renderRandomPackage(pack, state) {
   const hasUnowned = pool.some(
     (card) => !state.ownedCardIds.includes(card.id)
   );
+  const uniqueInPool = pool.filter((card) => card.type === "unique").length;
+  const basicInPool = pool.filter((card) => card.type === "basic").length;
+  const hasMixedOdds = uniqueInPool > 0 && basicInPool > 0;
 
   return `
     <article class="store-panel package-card" data-package="${escapeHtml(pack.id)}">
@@ -108,7 +111,9 @@ function renderRandomPackage(pack, state) {
           <span class="store-meta__label">${escapeHtml(pack.name)}</span>
           <span class="store-meta__cost">${COIN}${pack.price}</span>
         </div>
-        <ul class="store-panel__odds" aria-label="Drop odds">
+        ${
+          hasMixedOdds
+            ? `<ul class="store-panel__odds" aria-label="Drop odds">
           <li class="store-odds store-odds--unique">
             <span>Unique card</span>
             <strong>20%</strong>
@@ -117,7 +122,12 @@ function renderRandomPackage(pack, state) {
             <span>Basic card</span>
             <strong>80%</strong>
           </li>
-        </ul>
+        </ul>`
+            : `<ul class="package-facts">
+          <li><span>Players in pack</span><strong>${pool.length}</strong></li>
+          <li><span>Per open</span><strong>1 random card</strong></li>
+        </ul>`
+        }
         <p class="store-panel__text">
           One card per pack. Duplicates do nothing, but your coins still go down.
         </p>
@@ -127,13 +137,11 @@ function renderRandomPackage(pack, state) {
         </button>
         <p class="store-panel__hint">
           ${
-            canAfford && hasUnowned
-              ? "Ready when you are."
-              : `You need ${
-                  !canAfford
-                    ? `${shortfall} more coins.`
-                    : "You have all cards from this pack. "
-                }<a href="./trivia.html">Answer today's three</a> to earn some.`
+            !canAfford
+              ? `You need ${shortfall} more coins. <a href="./trivia.html">Answer today's three</a> to earn some.`
+              : !hasUnowned
+                ? "You have all cards from this pack."
+                : "Ready when you are."
           }
         </p>
       </div>
