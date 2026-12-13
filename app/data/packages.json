@@ -9,19 +9,21 @@
   {
     "id": "real_madrid",
     "name": "Real Madrid Package",
-    "price": 90,
-    "kind": "random",
-    "oneTime": false,
+    "price": 1000,
+    "kind": "bundle",
+    "oneTime": true,
     "club": "Real Madrid",
-    "cardIds": [16, 21, 25, 26, 27, 30]
+    "cardIds": [16, 21, 25, 26, 27, 30],
+    "managerId": 23
   },
   {
     "id": "barcelona",
     "name": "Barcelona Package",
-    "price": 90,
-    "kind": "random",
-    "oneTime": false,
+    "price": 1000,
+    "kind": "bundle",
+    "oneTime": true,
     "club": "Barcelona",
-    "cardIds": [17, 18, 19, 24, 28, 29]
+    "cardIds": [17, 18, 19, 24, 28, 29],
+    "managerId": 20
   }
 ]

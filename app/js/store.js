@@ -2,7 +2,7 @@ import { loadCards, pickPackCard, escapeHtml } from "./cards.js";
 import { loadPackages } from "./packages.js";
 import { loadState, updateState } from "./storage.js";
 import { initSharedUI, refreshCoinDisplay } from "./ui.js";
-import { showReveal, closeReveal } from "./reveal.js";
+import { showReveal, showBundleReveal, closeReveal } from "./reveal.js";
 
 const DEV_COIN_AMOUNT = 1000;
 const ARROW = `<svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
@@ -57,16 +57,24 @@ function renderStore() {
 
   const state = loadState();
   const randomPacks = app.packages.filter((pack) => pack.kind === "random");
+  const bundles = app.packages.filter((pack) => pack.kind === "bundle");
 
   root.innerHTML = `
     <div class="package-grid">
       ${randomPacks.map((pack) => renderRandomPackage(pack, state)).join("")}
+      ${bundles.map((pack) => renderBundlePackage(pack, state)).join("")}
     </div>
   `;
 
   root.querySelectorAll("[data-open-pack]").forEach((button) => {
     button.addEventListener("click", () =>
       openPack(button.dataset.openPack)
+    );
+  });
+
+  root.querySelectorAll("[data-buy-bundle]").forEach((button) => {
+    button.addEventListener("click", () =>
+      openBundle(button.dataset.buyBundle)
     );
   });
 }
@@ -151,7 +159,7 @@ function renderBundlePackage(pack, state) {
     : !ready
       ? "The card list for this package has not been added yet."
       : canAfford
-        ? "Get every player in this club bundle plus its manager in one go."
+        ? "Ready when you are."
         : `You need ${shortfall} more coins. <a href="./trivia.html">Answer today's three</a> to earn some.`;
 
   const button = owned

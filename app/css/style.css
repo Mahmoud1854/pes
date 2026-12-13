@@ -2628,3 +2628,161 @@ button {
     white-space: nowrap;
   }
 }
+
+/* Quests */
+.quest-list {
+  display: grid;
+  gap: 16px;
+}
+
+.quest-card {
+  display: grid;
+  gap: 16px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+}
+
+.quest-card__head {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.quest-card__title {
+  margin: 6px 0 0;
+  font-family: var(--font-display);
+  font-size: 21px;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+
+.quest-card__badge {
+  flex: none;
+  padding: 5px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--surface-raised);
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.quest-card__badge.is-ready {
+  border-color: var(--gold);
+  background: var(--gold-soft);
+  color: var(--gold-ink);
+}
+
+.quest-card__badge.is-done {
+  border-color: #b3d4be;
+  background: var(--green-soft);
+  color: var(--green-deep);
+}
+
+.quest-card__progress {
+  display: grid;
+  gap: 8px;
+}
+
+.quest-card__progress-text {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.quest-tiers {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.quest-tier {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 14px;
+  align-items: center;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--paper);
+}
+
+.quest-tier.is-ready {
+  border-color: #b3d4be;
+  background: var(--green-soft);
+}
+
+.quest-tier.is-claimed {
+  background: var(--surface);
+  opacity: 0.75;
+}
+
+.quest-tier__goal {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.quest-tier__reward {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  color: var(--gold-ink);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.quest-tier__reward svg {
+  width: 15px;
+  height: 15px;
+}
+
+.quest-tier__state {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-align: right;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.quest-tier .btn {
+  padding: 8px 16px;
+  font-size: 13px;
+}
+
+@media (max-width: 520px) {
+  .quest-card {
+    padding: 16px;
+  }
+
+  .quest-card__head {
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .quest-tier {
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: 8px;
+  }
+
+  .quest-tier__state,
+  .quest-tier .btn {
+    grid-column: 1 / -1;
+    justify-self: start;
+    text-align: left;
+  }
+}
