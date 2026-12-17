@@ -2,6 +2,9 @@ const STORAGE_KEY = "ffc.state.v1";
 
 export const BENCH_SIZE = 7;
 
+const THEMES = ["light", "dark", "auto"];
+const ORIENTATIONS = ["auto", "portrait", "landscape"];
+
 export function createDefaultState() {
   return {
     version: 1,
@@ -20,6 +23,8 @@ export function createDefaultState() {
     welcomeCardClaimed: false,
     openedPackages: [],
     claimedQuestTiers: {},
+    theme: "auto",
+    orientation: "auto",
   };
 }
 
@@ -50,6 +55,8 @@ function normalizeBench(raw) {
 
 function needsMigration(raw) {
   return (
+    !THEMES.includes(raw.theme) ||
+    !ORIENTATIONS.includes(raw.orientation) ||
     typeof raw.welcomeCardClaimed !== "boolean" ||
     !Array.isArray(raw.openedPackages) ||
     !Array.isArray(raw.bench) ||
@@ -113,6 +120,10 @@ function normalizeState(raw) {
       ? [...new Set(raw.openedPackages.filter((id) => typeof id === "string"))]
       : [],
     claimedQuestTiers: normalizeClaimedQuestTiers(raw.claimedQuestTiers),
+    theme: THEMES.includes(raw.theme) ? raw.theme : fallback.theme,
+    orientation: ORIENTATIONS.includes(raw.orientation)
+      ? raw.orientation
+      : fallback.orientation,
   };
 }
 

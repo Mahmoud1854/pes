@@ -17,6 +17,28 @@
       rel="stylesheet"
     />
     <link rel="stylesheet" href="./css/style.css" />
+    <script>
+      (function () {
+        try {
+          var saved = JSON.parse(localStorage.getItem("ffc.state.v1") || "{}");
+          var root = document.documentElement;
+          var theme =
+            saved.theme === "dark" || saved.theme === "light"
+              ? saved.theme
+              : window.matchMedia("(prefers-color-scheme: dark)").matches
+                ? "dark"
+                : "light";
+          root.setAttribute("data-theme", theme);
+          root.setAttribute(
+            "data-orient",
+            saved.orientation === "portrait" ||
+              saved.orientation === "landscape"
+              ? saved.orientation
+              : "auto"
+          );
+        } catch (error) {}
+      })();
+    </script>
   </head>
   <body class="page-collection" data-page="collection">
     <a class="skip-link" href="#main">Skip to content</a>
@@ -103,6 +125,7 @@
       </div>
     </footer>
 
+    <script type="module" src="./js/prefs.js"></script>
     <script type="module" src="./js/collection.js"></script>
   </body>
 </html>
