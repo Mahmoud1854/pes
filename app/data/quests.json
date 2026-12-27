@@ -9,5 +9,54 @@
       { "count": 3, "reward": 300 },
       { "count": 5, "reward": 500 }
     ]
+  },
+  {
+    "id": "club_set",
+    "name": "Complete a club set",
+    "type": "count_same_club",
+    "unit": "cards",
+    "tiers": [
+      { "count": 3, "reward": 200 },
+      { "count": 5, "reward": 400 }
+    ]
+  },
+  {
+    "id": "full_xi",
+    "name": "Fill your XI",
+    "type": "count_lineup_slots",
+    "unit": "slots",
+    "tiers": [
+      { "count": 7, "reward": 150 },
+      { "count": 11, "reward": 400 }
+    ]
+  },
+  {
+    "id": "bench_filled",
+    "name": "Name your bench",
+    "type": "count_bench_slots",
+    "unit": "players",
+    "tiers": [
+      { "count": 3, "reward": 100 },
+      { "count": 7, "reward": 250 }
+    ]
+  },
+  {
+    "id": "daily_perfect",
+    "name": "Perfect day",
+    "type": "count_daily_quiz_correct",
+    "reset": "daily",
+    "unit": "correct answers",
+    "tiers": [{ "count": 4, "reward": 200 }]
+  },
+  {
+    "id": "elite_rated",
+    "name": "Collect 105+ players",
+    "type": "count_owned_with_min_rating",
+    "minRating": 105,
+    "tiers": [
+      { "count": 1, "reward": 150 },
+      { "count": 2, "reward": 300 },
+      { "count": 3, "reward": 500 }
+    ]
   }
 ]

@@ -1,6 +1,13 @@
-import { loadCards, playerCards, escapeHtml } from "./cards.js";
+import { loadCards, escapeHtml } from "./cards.js";
 import { loadQuests } from "./quest-data.js";
 import { loadState, updateState } from "./storage.js";
+import {
+  claimTier,
+  claimedTiers,
+  progressFor,
+  questContext,
+  unitLabel,
+} from "./quest-types.js";
 import { initSharedUI, refreshCoinDisplay } from "./ui.js";
 
 const COIN = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#f0c75e"></circle><circle cx="12" cy="12" r="7" fill="none" stroke="#9a6406" stroke-width="1.5"></circle></svg>`;
@@ -11,27 +18,6 @@ const app = {
   cards: [],
   quests: [],
   state: null,
-};
-
-// One entry per quest type. A new quest that reuses an existing rule only needs
-// a new object in quests.json; a new rule needs a new entry here.
-const QUEST_TYPES = {
-  count_owned_with_min_rating(quest, { cards, ownedIds }) {
-    const pool = playerCards(cards).filter(
-      (card) => card.rating >= quest.minRating
-    );
-    const owned = pool.filter((card) => ownedIds.has(card.id));
-    const goal = quest.tiers[quest.tiers.length - 1]?.count ?? 0;
-
-    return {
-      count: owned.length,
-      goal,
-      poolSize: pool.length,
-      progressText:
-        `You own ${owned.length} ${owned.length === 1 ? "card" : "cards"} ` +
-        `with OVR ${quest.minRating} or higher.`,
-    };
-  },
 };
 
 initSharedUI();
@@ -50,14 +36,8 @@ async function boot() {
   }
 }
 
-function progressFor(quest, state) {
-  const handler = QUEST_TYPES[quest.type];
-  if (!handler) return null;
-
-  return handler(quest, {
-    cards: app.cards,
-    ownedIds: new Set(state.ownedCardIds),
-  });
+function contextFor(state) {
+  return questContext(state, app.cards);
 }
 
 function renderQuests() {
@@ -65,7 +45,7 @@ function renderQuests() {
 
   const state = app.state;
   const entries = app.quests
-    .map((quest) => ({ quest, progress: progressFor(quest, state) }))
+    .map((quest) => ({ quest, progress: progressFor(quest, contextFor(state)) }))
     .filter((entry) => entry.progress !== null);
 
   const skipped = app.quests.length - entries.length;
@@ -96,7 +76,7 @@ function renderQuests() {
 }
 
 function renderQuest(quest, progress, state) {
-  const claimed = state.claimedQuestTiers[quest.id] ?? [];
+  const claimed = claimedTiers(quest, state);
   const readyCount = quest.tiers.filter(
     (tier) => progress.count >= tier.count && !claimed.includes(tier.count)
   ).length;
@@ -161,7 +141,7 @@ function renderTier(quest, tier, progress, claimed) {
 
   return `
     <li class="quest-tier ${stateClass}">
-      <span class="quest-tier__goal">${tier.count} cards</span>
+      <span class="quest-tier__goal">${tier.count} ${unitLabel(quest, tier.count)}</span>
       <span class="quest-tier__reward">${COIN}${tier.reward}</span>
       ${action}
     </li>
@@ -170,30 +150,13 @@ function renderTier(quest, tier, progress, claimed) {
 
 function claim(questId, tierCount) {
   const quest = app.quests.find((item) => item.id === questId);
-  const tier = quest?.tiers.find((item) => item.count === tierCount);
-  if (!quest || !tier) return;
+  if (!quest) return;
 
   const before = app.state.coins;
 
   app.state = updateState((state) => {
-    const alreadyClaimed = state.claimedQuestTiers[quest.id] ?? [];
-    if (alreadyClaimed.includes(tier.count)) return state;
-
-    const handler = QUEST_TYPES[quest.type];
-    if (!handler) return state;
-
-    const current = handler(quest, {
-      cards: app.cards,
-      ownedIds: new Set(state.ownedCardIds),
-    });
-    if (current.count < tier.count) return state;
-
-    state.claimedQuestTiers = {
-      ...state.claimedQuestTiers,
-      [quest.id]: [...alreadyClaimed, tier.count].sort((a, b) => a - b),
-    };
-    state.coins += tier.reward;
-    return state;
+    const next = claimTier(state, quest, tierCount, contextFor(state));
+    return next ?? state;
   });
 
   if (app.state.coins !== before) refreshCoinDisplay({ bump: true });
