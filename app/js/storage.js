@@ -23,6 +23,13 @@ export function createDefaultState() {
     welcomeCardClaimed: false,
     openedPackages: [],
     claimedQuestTiers: {},
+    divisions: {
+      points: 0,
+      matchesDate: null,
+      matchesPlayed: 0,
+      rewards: [],
+      lastMatch: null,
+    },
     theme: "auto",
     orientation: "auto",
   };
@@ -39,6 +46,37 @@ function normalizeClaimedQuestTiers(raw) {
         [...new Set(tiers.filter(Number.isInteger))],
       ])
   );
+}
+
+function normalizeDivisions(raw) {
+  const base = {
+    points: 0,
+    matchesDate: null,
+    matchesPlayed: 0,
+    rewards: [],
+    lastMatch: null,
+  };
+
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return base;
+
+  return {
+    points: Number.isFinite(raw.points)
+      ? Math.max(0, Math.floor(raw.points))
+      : base.points,
+    matchesDate: typeof raw.matchesDate === "string" ? raw.matchesDate : null,
+    matchesPlayed: Number.isInteger(raw.matchesPlayed)
+      ? Math.min(500, Math.max(0, raw.matchesPlayed))
+      : base.matchesPlayed,
+    rewards: Array.isArray(raw.rewards)
+      ? [...new Set(raw.rewards.filter(Number.isInteger))]
+      : [],
+    lastMatch:
+      raw.lastMatch &&
+      typeof raw.lastMatch === "object" &&
+      !Array.isArray(raw.lastMatch)
+        ? { ...raw.lastMatch }
+        : null,
+  };
 }
 
 function normalizeBench(raw) {
@@ -63,7 +101,10 @@ function needsMigration(raw) {
     !(raw.managerId === null || Number.isInteger(raw.managerId)) ||
     !raw.claimedQuestTiers ||
     typeof raw.claimedQuestTiers !== "object" ||
-    Array.isArray(raw.claimedQuestTiers)
+    Array.isArray(raw.claimedQuestTiers) ||
+    !raw.divisions ||
+    typeof raw.divisions !== "object" ||
+    Array.isArray(raw.divisions)
   );
 }
 
@@ -120,6 +161,7 @@ function normalizeState(raw) {
       ? [...new Set(raw.openedPackages.filter((id) => typeof id === "string"))]
       : [],
     claimedQuestTiers: normalizeClaimedQuestTiers(raw.claimedQuestTiers),
+    divisions: normalizeDivisions(raw.divisions),
     theme: THEMES.includes(raw.theme) ? raw.theme : fallback.theme,
     orientation: ORIENTATIONS.includes(raw.orientation)
       ? raw.orientation

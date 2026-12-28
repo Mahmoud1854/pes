@@ -400,5 +400,35 @@
     "rating": 79,
     "type": "basic",
     "image": "cards/reece%20james.jpg"
+  },
+  {
+    "id": 46,
+    "name": "Peter",
+    "club": "Zamalek",
+    "position": "CMF",
+    "rating": 104,
+    "type": "unique",
+    "image": "cards/peter.jpg",
+    "rewardOnly": true
+  },
+  {
+    "id": 47,
+    "name": "Dida",
+    "club": "AC Milan",
+    "position": "GK",
+    "rating": 105,
+    "type": "unique",
+    "image": "cards/dida.jpg",
+    "rewardOnly": true
+  },
+  {
+    "id": 48,
+    "name": "Nover",
+    "club": "Borussia Dortmund",
+    "position": "RWF",
+    "rating": 106,
+    "type": "unique",
+    "image": "cards/nover.jpg",
+    "rewardOnly": true
   }
 ]

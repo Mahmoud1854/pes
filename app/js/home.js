@@ -1,8 +1,21 @@
-import { loadCards, pickPackCard, welcomeCard } from "./cards.js";
+import {
+  loadCards,
+  cardImageUrl,
+  escapeHtml,
+  pickPackCard,
+  welcomeCard,
+} from "./cards.js";
 import { loadState, updateState } from "./storage.js";
 import { dateKey, humanDate, isThursday } from "./dates.js";
 import { initSharedUI, refreshCoinDisplay } from "./ui.js";
 import { showReveal } from "./reveal.js";
+import { loadDivisions } from "./division-data.js";
+import {
+  grantDueRewards,
+  matchesLeft,
+  nextReward,
+  progressToNext,
+} from "./divisions.js";
 
 const DAILY_QUESTION_COUNT = 4;
 
@@ -19,6 +32,109 @@ if (todayLabel) todayLabel.textContent = humanDate();
 
 renderDailyPanel(loadState());
 bootWeekly();
+bootDivision();
+
+async function bootDivision() {
+  const banner = document.querySelector("[data-division-banner]");
+  if (!banner) return;
+
+  try {
+    const [config, cards] = await Promise.all([loadDivisions(), loadCards()]);
+    const loaded = loadState();
+    const reconciled = grantDueRewards(loaded, config);
+    const state =
+      reconciled.granted.length > 0
+        ? updateState(() => reconciled.state)
+        : loaded;
+
+    renderDivisionBanner(config, cards, state);
+  } catch (error) {
+    console.error("The division panel could not load.", error);
+  }
+}
+
+function renderDivisionBanner(config, cards, state) {
+  const banner = document.querySelector("[data-division-banner]");
+  if (!banner) return;
+
+  const points = state.divisions.points;
+  const progress = progressToNext(config, points);
+  const { division, next } = progress;
+  const left = matchesLeft(config, state, dateKey());
+  const numberFormat = new Intl.NumberFormat("en-US");
+  const pointsLabel = numberFormat.format(Math.max(0, Math.round(points)));
+
+  const title = banner.querySelector("[data-division-title]");
+  const text = banner.querySelector("[data-division-text]");
+  const meter = banner.querySelector("[data-division-meter]");
+  const fill = banner.querySelector("[data-division-fill]");
+  const meta = banner.querySelector("[data-division-meta]");
+  const cta = banner.querySelector("[data-division-cta]");
+  const reward = banner.querySelector("[data-division-reward]");
+
+  if (title) title.textContent = `Division ${division.division}`;
+
+  if (text) {
+    text.textContent = next
+      ? `${pointsLabel} points. ${numberFormat.format(
+          Math.max(0, progress.remaining)
+        )} more to Division ${next.division}.`
+      : `${pointsLabel} points. You are in the top division.`;
+  }
+
+  if (fill) fill.style.width = `${Math.round(progress.percent)}%`;
+
+  if (meter) {
+    meter.setAttribute(
+      "aria-label",
+      next
+        ? `${pointsLabel} points of ${numberFormat.format(next.minPoints)} to Division ${next.division}`
+        : `${pointsLabel} points, top division`
+    );
+  }
+
+  if (meta) {
+    meta.textContent =
+      left > 0
+        ? `${left} of ${config.matchesPerDay} matches left today`
+        : `No matches left today. They reset tomorrow.`;
+  }
+
+  if (cta) cta.textContent = left > 0 ? "Play a match" : "See the ladder";
+
+  if (!reward) return;
+
+  const cardById = new Map(cards.map((card) => [card.id, card]));
+  const upcoming = nextReward(config, state);
+  const nextCard = upcoming ? cardById.get(upcoming.cardId) : null;
+
+  if (!upcoming || !nextCard) {
+    reward.hidden = true;
+    reward.innerHTML = "";
+    return;
+  }
+
+  const owned = state.ownedCardIds.includes(nextCard.id);
+  reward.hidden = false;
+  reward.innerHTML = `
+    <figure class="reward-preview ${owned ? "is-owned" : "is-locked"}">
+      <div class="reward-preview__frame">
+        <img
+          src="${cardImageUrl(nextCard)}"
+          alt="${escapeHtml(nextCard.name)}, ${escapeHtml(nextCard.position)}, rated ${nextCard.rating}"
+          width="470"
+          height="660"
+          loading="lazy"
+        />
+      </div>
+      <figcaption class="reward-preview__caption">
+        <span class="reward-preview__label">${owned ? "Unlocked" : "Next reward"}</span>
+        <span class="reward-preview__name">${escapeHtml(nextCard.name)}</span>
+        <span class="reward-preview__meta">${nextCard.rating} ${escapeHtml(nextCard.position)} · Division ${upcoming.division}</span>
+      </figcaption>
+    </figure>
+  `;
+}
 
 async function bootWeekly() {
   document

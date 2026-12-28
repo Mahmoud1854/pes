@@ -1,0 +1,40 @@
+{
+  "matchesPerDay": 10,
+  "pointsPerResult": {
+    "win": 50,
+    "draw": 20,
+    "loss": -15
+  },
+  "divisions": [
+    {
+      "division": 1,
+      "minPoints": 1500,
+      "aiOverall": 105,
+      "rewardCardId": 48
+    },
+    {
+      "division": 2,
+      "minPoints": 1000,
+      "aiOverall": 99,
+      "rewardCardId": 47
+    },
+    {
+      "division": 3,
+      "minPoints": 600,
+      "aiOverall": 92,
+      "rewardCardId": 46
+    },
+    {
+      "division": 4,
+      "minPoints": 300,
+      "aiOverall": 85,
+      "rewardCardId": null
+    },
+    {
+      "division": 5,
+      "minPoints": 0,
+      "aiOverall": 78,
+      "rewardCardId": null
+    }
+  ]
+}

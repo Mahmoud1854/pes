@@ -57,6 +57,7 @@
           <a href="./index.html" aria-current="page">Home</a>
           <a href="./trivia.html">Trivia</a>
           <a href="./quests.html">Quests</a>
+          <a href="./match.html">Divisions</a>
           <a href="./store.html">Store</a>
           <a href="./collection.html">Collection</a>
           <a href="./lineup.html">Lineup</a>
@@ -99,7 +100,7 @@
           </h1>
 
           <p class="hero__lede">
-            Answer three football questions a day, bank coins, and open packs
+            Answer four football questions a day, bank coins, and open packs
             for cards of your friends. Then put your best eleven on the pitch.
           </p>
 
@@ -112,18 +113,18 @@
             <div class="daily-panel__head">
               <h2 class="daily-panel__title" id="daily-title">Today's set</h2>
               <span class="daily-panel__count">
-                <span data-home-answered>0</span> / 3
+                <span data-home-answered>0</span> / 4
               </span>
             </div>
 
-            <div class="floodlights" data-pips aria-label="0 of 3 answered">
+            <div class="floodlights" data-pips aria-label="0 of 4 answered">
               <span class="floodlight is-current"></span>
               <span class="floodlight"></span>
               <span class="floodlight"></span>
             </div>
 
             <p class="daily-panel__message" data-daily-message>
-              Three questions. 150 coins for each correct answer.
+              Four questions. 150 coins for each correct answer.
             </p>
 
             <a
@@ -201,6 +202,54 @@
         </div>
       </section>
 
+      <section class="division-banner" data-division-banner aria-labelledby="division-banner-title">
+        <div class="division-banner__copy">
+          <p class="eyebrow">
+            <span class="eyebrow__dot" aria-hidden="true"></span>
+            Division
+            <span class="eyebrow__separator" aria-hidden="true">/</span>
+            Match day
+          </p>
+
+          <h2 class="division-banner__title" id="division-banner-title" data-division-title>
+            Division 5
+          </h2>
+
+          <p class="division-banner__text" data-division-text>
+            Ten matches a day against the AI. Win 50 points, draw 20, lose 15.
+          </p>
+
+          <div
+            class="division-meter"
+            role="img"
+            aria-label="0 points"
+            data-division-meter
+          >
+            <span class="division-meter__fill" data-division-fill style="width: 0%"></span>
+          </div>
+
+          <p class="division-banner__meta" data-division-meta>
+            0 points · 10 matches left today
+          </p>
+
+          <a class="btn btn--primary" href="./match.html">
+            <span data-division-cta>Play a match</span>
+            <svg class="icon" viewBox="0 0 20 20" aria-hidden="true">
+              <path
+                d="M4 10h11M11 5l5 5-5 5"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              ></path>
+            </svg>
+          </a>
+        </div>
+
+        <div class="division-banner__reward" data-division-reward hidden></div>
+      </section>
+
       <section class="how" aria-labelledby="how-title">
         <div class="how__head">
           <p class="eyebrow">
@@ -214,9 +263,9 @@
           <li class="step">
             <span class="step__number" aria-hidden="true">01</span>
             <div>
-              <h3 class="step__title">Answer the daily three</h3>
+              <h3 class="step__title">Answer the daily four</h3>
               <p class="step__text">
-                Three football questions. Get one right, bank 150 coins.
+                Four football questions. Get one right, bank 150 coins.
               </p>
             </div>
           </li>

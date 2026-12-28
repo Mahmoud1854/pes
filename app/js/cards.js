@@ -83,7 +83,10 @@ export function pickPackCard(
   ownedIds = new Set(),
   random = Math.random
 ) {
-  const players = playerCards(cards);
+  // Reward cards (division prizes) never come out of a pack.
+  const players = playerCards(cards).filter(
+    (card) => card.rewardOnly !== true
+  );
   const unowned = players.filter((card) => !ownedIds.has(card.id));
   const source = unowned.length > 0 ? unowned : players;
 

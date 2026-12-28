@@ -138,7 +138,7 @@ function renderRandomPackage(pack, state) {
         <p class="store-panel__hint">
           ${
             !canAfford
-              ? `You need ${shortfall} more coins. <a href="./trivia.html">Answer today's three</a> to earn some.`
+              ? `You need ${shortfall} more coins. <a href="./trivia.html">Answer today's four</a> to earn some.`
               : !hasUnowned
                 ? "You have all cards from this pack."
                 : "Ready when you are."
@@ -168,7 +168,7 @@ function renderBundlePackage(pack, state) {
       ? "The card list for this package has not been added yet."
       : canAfford
         ? "Ready when you are."
-        : `You need ${shortfall} more coins. <a href="./trivia.html">Answer today's three</a> to earn some.`;
+        : `You need ${shortfall} more coins. <a href="./trivia.html">Answer today's four</a> to earn some.`;
 
   const button = owned
     ? `<button class="btn btn--ghost btn--wide" type="button" disabled>
