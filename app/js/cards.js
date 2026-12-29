@@ -83,9 +83,10 @@ export function pickPackCard(
   ownedIds = new Set(),
   random = Math.random
 ) {
-  // Reward cards (division prizes) never come out of a pack.
+  // Reward cards (division prizes) and exchange-only players never come out of
+  // a pack: those cards are earned by playing or bought in the Exchanges.
   const players = playerCards(cards).filter(
-    (card) => card.rewardOnly !== true
+    (card) => card.rewardOnly !== true && card.exchangeOnly !== true
   );
   const unowned = players.filter((card) => !ownedIds.has(card.id));
   const source = unowned.length > 0 ? unowned : players;

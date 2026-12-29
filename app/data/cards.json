@@ -565,5 +565,35 @@
     "rating": 80,
     "type": "basic",
     "image": "cards/joane%20gadou.jpg"
+  },
+  {
+    "id": 64,
+    "name": "Cristiano Ronaldo",
+    "club": "Portugal",
+    "position": "CF",
+    "rating": 106,
+    "type": "unique",
+    "exchangeOnly": true,
+    "image": "cards/cristiano%20ronaldo.jpg"
+  },
+  {
+    "id": 65,
+    "name": "Jovany",
+    "club": "Arsenal",
+    "position": "GK",
+    "rating": 108,
+    "type": "unique",
+    "exchangeOnly": true,
+    "image": "cards/jovany.jpg"
+  },
+  {
+    "id": 66,
+    "name": "William Pacho",
+    "club": "Paris Saint-Germain",
+    "position": "CB",
+    "rating": 106,
+    "type": "unique",
+    "exchangeOnly": true,
+    "image": "cards/william%20pacho.jpg"
   }
 ]

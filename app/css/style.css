@@ -254,6 +254,7 @@ button {
 
 .site-nav {
   display: flex;
+  flex-wrap: wrap;
   grid-area: nav;
   gap: 2px;
   margin-inline: -6px;
@@ -4123,4 +4124,66 @@ button {
   .match-side__overall {
     font-size: 1.75rem;
   }
+}
+
+/* Exchanges */
+
+.page-exchanges .page-main--narrow {
+  max-width: var(--max-width);
+}
+
+.exchange-card .exchange-card__visual {
+  display: flex;
+  justify-content: center;
+}
+
+.exchange-card__frame {
+  position: relative;
+  width: min(200px, 52vw);
+  aspect-ratio: 470 / 660;
+  overflow: hidden;
+  border: 1px solid var(--frame-line);
+  border-radius: 14px;
+  background: var(--ink);
+  box-shadow: 0 20px 34px -28px var(--shadow-soft);
+}
+
+.exchange-card__frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.exchange-card.is-unique .exchange-card__frame {
+  box-shadow:
+    0 0 0 1px rgba(201, 138, 16, 0.55),
+    0 22px 38px -28px rgba(128, 84, 4, 0.8);
+}
+
+.exchange-card__name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.2rem, 3.6vw, 1.45rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+
+.exchange-card.is-owned {
+  border-color: var(--success-line);
+  background: linear-gradient(180deg, var(--green-soft), var(--surface) 72%);
+}
+
+.store-crosslink {
+  margin: 18px 0 0;
+  color: var(--muted);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+.store-crosslink a {
+  color: var(--green-ink);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
