@@ -15,7 +15,7 @@ This document describes changes to an **existing, working game**. It is written 
 
 ## 1. Background (what exists today)
 
-- A card-collecting game for a group of friends. Players earn coins by answering 3 daily multiple-choice trivia questions (+150 coins per correct answer), spend 90 coins to open a pack that gives 1 random card, and build a 4-3-3 lineup.
+- A card-collecting game for a group of friends. Players earn coins by answering 3 daily multiple-choice trivia questions (+150 coins per correct answer), spend 90 coins to open a pack that gives 1 random card, and build a lineup (4-3-3 by default; five formations to pick from).
 - The card pool has 15 cards (3 unique, 12 basic), each with a rating between 80 and 110. Duplicates do nothing.
 - Progress is saved in the browser (localStorage). There is a free weekly pack on Thursday.
 - Pages: Home, Trivia, Store, Collection, Lineup.

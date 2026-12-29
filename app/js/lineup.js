@@ -7,23 +7,14 @@ import {
 } from "./cards.js";
 import { loadState, updateState, BENCH_SIZE } from "./storage.js";
 import { initSharedUI } from "./ui.js";
+import {
+  FORMATIONS,
+  getFormation,
+  pickSlots,
+  remapLineup,
+} from "./formations.js";
 
-const FORMATION = [
-  { id: "lw", label: "LW", group: "attack" },
-  { id: "st", label: "ST", group: "attack" },
-  { id: "rw", label: "RW", group: "attack" },
-  { id: "lcm", label: "LCM", group: "midfield" },
-  { id: "cm", label: "CM", group: "midfield" },
-  { id: "rcm", label: "RCM", group: "midfield" },
-  { id: "lb", label: "LB", group: "defence" },
-  { id: "lcb", label: "CB", group: "defence" },
-  { id: "rcb", label: "CB", group: "defence" },
-  { id: "rb", label: "RB", group: "defence" },
-  { id: "gk", label: "GK", group: "keeper" },
-];
-
-const ROWS = ["attack", "midfield", "defence", "keeper"];
-const SLOT_COUNT = FORMATION.length;
+const SLOT_COUNT = 11;
 
 const CLOSE = `<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path></svg>`;
 
@@ -34,8 +25,10 @@ const app = {
   managers: [],
   ownedIds: new Set(),
   state: null,
+  formation: getFormation(),
   picker: null,
   pickerContext: null,
+  switchNote: "",
 };
 
 initSharedUI();
@@ -49,6 +42,7 @@ async function boot() {
     app.cards = playerCards(cards);
     app.managers = managerCards(cards);
     app.state = loadState();
+    app.formation = getFormation(app.state.formation);
     app.ownedIds = new Set(app.state.ownedCardIds);
     cleanLineup();
     cleanBench();
@@ -60,20 +54,7 @@ async function boot() {
 }
 
 function normalizeLineup(raw) {
-  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {};
-
-  const lineup = {};
-  const seen = new Set();
-
-  FORMATION.forEach((slot) => {
-    const cardId = raw[slot.id];
-    if (Number.isInteger(cardId) && !seen.has(cardId)) {
-      seen.add(cardId);
-      lineup[slot.id] = cardId;
-    }
-  });
-
-  return lineup;
+  return pickSlots(raw, app.formation);
 }
 
 function cleanLineup() {
@@ -81,7 +62,7 @@ function cleanLineup() {
   const cleaned = {};
   const seen = new Set();
 
-  FORMATION.forEach((slot) => {
+  app.formation.slots.forEach((slot) => {
     const cardId = normalized[slot.id];
     if (!Number.isInteger(cardId) || seen.has(cardId)) return;
     if (!app.ownedIds.has(cardId)) return;
@@ -160,7 +141,7 @@ function renderLineup() {
   root.removeAttribute("aria-busy");
   const cardById = new Map(app.cards.map((card) => [card.id, card]));
   const lineup = app.state.lineup;
-  const selected = FORMATION.map((slot) =>
+  const selected = app.formation.slots.map((slot) =>
     cardById.get(lineup[slot.id])
   ).filter(Boolean);
   const filled = selected.length;
@@ -174,17 +155,23 @@ function renderLineup() {
     (card) => card.id === app.state.managerId
   );
 
-  const rows = ROWS.map((group) => {
-    const slots = FORMATION.filter((slot) => slot.group === group)
-      .map((slot) => renderSlot(slot, cardById))
-      .join("");
+  const formationLabel = document.querySelector("[data-formation-label]");
+  if (formationLabel) formationLabel.textContent = app.formation.id;
 
-    return `
-      <div class="pitch__row pitch__row--${group}">
+  const rows = app.formation.rows
+    .map((row) => {
+      const slots = row.slots
+        .map((slot) => renderSlot(slot, cardById))
+        .join("");
+      const wide = row.slots.length >= 5 ? " pitch__row--wide" : "";
+
+      return `
+      <div class="pitch__row pitch__row--${row.group}${wide}">
         ${slots}
       </div>
     `;
-  }).join("");
+    })
+    .join("");
 
   const bench = benchSlots();
   const benchFilled = bench.filter((cardId) => cardById.has(cardId)).length;
@@ -225,6 +212,8 @@ function renderLineup() {
         Clear XI
       </button>
     </div>
+
+    ${renderFormationBar()}
 
     <div class="pitch">
       ${rows}
@@ -285,6 +274,12 @@ function renderLineup() {
     </div>
   `;
 
+  root.querySelectorAll("[data-formation]").forEach((button) => {
+    button.addEventListener("click", () =>
+      switchFormation(button.dataset.formation)
+    );
+  });
+
   root.querySelectorAll("[data-slot]").forEach((button) => {
     button.addEventListener("click", () => openPicker(button.dataset.slot));
   });
@@ -306,6 +301,96 @@ function renderLineup() {
   root
     .querySelector("[data-clear-bench]")
     ?.addEventListener("click", clearBench);
+}
+
+function renderFormationBar() {
+  const chips = FORMATIONS.map(
+    (formation) => `
+      <button
+        class="segment"
+        type="button"
+        data-formation="${formation.id}"
+        aria-pressed="${formation.id === app.formation.id}"
+      >
+        ${formation.id}
+      </button>
+    `
+  ).join("");
+
+  return `
+    <div class="lineup-formation">
+      <div class="lineup-formation__head">
+        <p class="eyebrow">
+          <span class="eyebrow__dot" aria-hidden="true"></span>
+          Formation
+        </p>
+        <p class="lineup-formation__hint" aria-live="polite">
+          ${
+            app.switchNote ||
+            "Pick a shape. Every card you own stays yours, and a player keeps his line while the shape has room for it."
+          }
+        </p>
+      </div>
+      <div class="segmented lineup-formation__chips" role="group" aria-label="Formation">
+        ${chips}
+      </div>
+    </div>
+  `;
+}
+
+function switchFormation(formationId) {
+  if (!formationId || formationId === app.formation.id) return;
+
+  const next = getFormation(formationId);
+  if (next.id !== formationId) return;
+
+  const before = app.state.lineup;
+  const beforeFormation = app.formation;
+  const remapped = remapLineup(before, beforeFormation.id, next.id);
+
+  app.state = updateState((state) => {
+    state.formation = next.id;
+    state.lineup = remapped;
+    return state;
+  });
+
+  app.formation = getFormation(app.state.formation);
+  app.switchNote = describeSwitch(
+    before,
+    beforeFormation,
+    app.state.lineup,
+    app.formation
+  );
+  renderLineup();
+}
+
+function describeSwitch(before, beforeFormation, after, afterFormation) {
+  const beforeGroup = new Map();
+
+  beforeFormation.slots.forEach((slot) => {
+    const cardId = before[slot.id];
+    if (Number.isInteger(cardId)) beforeGroup.set(cardId, slot.group);
+  });
+
+  let stayed = 0;
+  let moved = 0;
+
+  afterFormation.slots.forEach((slot) => {
+    const cardId = after[slot.id];
+    if (!Number.isInteger(cardId)) return;
+    if (beforeGroup.get(cardId) === slot.group) stayed += 1;
+    else if (beforeGroup.has(cardId)) moved += 1;
+  });
+
+  if (stayed === 0 && moved === 0) {
+    return `${afterFormation.id} set. Tap a slot to pick a card.`;
+  }
+
+  if (moved === 0) {
+    return `${afterFormation.id} set. All ${stayed} players stay in their line.`;
+  }
+
+  return `${afterFormation.id} set. ${stayed} players stay in their line, ${moved} moved to an open slot. No card leaves your XI.`;
 }
 
 function renderManagerSlot(manager) {
@@ -503,7 +588,7 @@ function ensurePicker() {
 }
 
 function openPicker(slotId) {
-  const slot = FORMATION.find((item) => item.id === slotId);
+  const slot = app.formation.slots.find((item) => item.id === slotId);
   if (!slot) return;
 
   const currentId = app.state.lineup[slotId];
@@ -700,6 +785,8 @@ function renderPickerCard(card, currentId, isUsed, usedLabel = "In XI") {
 function assignCard(slotId, cardId) {
   if (!app.ownedIds.has(cardId)) return;
 
+  app.switchNote = "";
+
   app.state = updateState((state) => {
     const lineup = normalizeLineup(state.lineup);
 
@@ -719,6 +806,8 @@ function assignCard(slotId, cardId) {
 }
 
 function clearSlot(slotId) {
+  app.switchNote = "";
+
   app.state = updateState((state) => {
     const lineup = normalizeLineup(state.lineup);
     delete lineup[slotId];
@@ -751,7 +840,7 @@ function clearManager() {
 }
 
 function clearLineup() {
-  const filled = FORMATION.some((slot) =>
+  const filled = app.formation.slots.some((slot) =>
     Number.isInteger(app.state.lineup[slot.id])
   );
 

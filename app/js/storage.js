@@ -1,3 +1,9 @@
+import {
+  DEFAULT_FORMATION_ID,
+  FORMATION_IDS,
+  migrateLegacyLineup,
+} from "./formations.js";
+
 const STORAGE_KEY = "ffc.state.v1";
 
 export const BENCH_SIZE = 7;
@@ -11,6 +17,7 @@ export function createDefaultState() {
     coins: 0,
     ownedCardIds: [],
     lineup: {},
+    formation: DEFAULT_FORMATION_ID,
     bench: [],
     managerId: null,
     trivia: {
@@ -98,6 +105,7 @@ function needsMigration(raw) {
     typeof raw.welcomeCardClaimed !== "boolean" ||
     !Array.isArray(raw.openedPackages) ||
     !Array.isArray(raw.bench) ||
+    !FORMATION_IDS.includes(raw.formation) ||
     !(raw.managerId === null || Number.isInteger(raw.managerId)) ||
     !raw.claimedQuestTiers ||
     typeof raw.claimedQuestTiers !== "object" ||
@@ -130,6 +138,10 @@ function normalizeState(raw) {
       )
     : [];
 
+  const formation = FORMATION_IDS.includes(raw.formation)
+    ? raw.formation
+    : fallback.formation;
+
   return {
     ...fallback,
     coins: Number.isFinite(raw.coins)
@@ -138,10 +150,8 @@ function normalizeState(raw) {
     ownedCardIds: Array.isArray(raw.ownedCardIds)
       ? [...new Set(raw.ownedCardIds.filter(Number.isInteger))]
       : [],
-    lineup:
-      raw.lineup && typeof raw.lineup === "object" && !Array.isArray(raw.lineup)
-        ? { ...raw.lineup }
-        : {},
+    lineup: migrateLegacyLineup(raw.lineup, formation),
+    formation,
     bench: normalizeBench(raw.bench),
     managerId: Number.isInteger(raw.managerId) ? raw.managerId : null,
     trivia: {

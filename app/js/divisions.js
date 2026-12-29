@@ -1,19 +1,7 @@
 import { playerCards } from "./cards.js";
 
-// Same 11 slots as FORMATION in lineup.js.
-export const SLOT_IDS = [
-  "lw",
-  "st",
-  "rw",
-  "lcm",
-  "cm",
-  "rcm",
-  "lb",
-  "lcb",
-  "rcb",
-  "rb",
-  "gk",
-];
+// Ten outfield slots plus the keeper, whatever formation the lineup is in.
+export const XI_SLOTS = 11;
 
 export function emptyDivisions() {
   return {
@@ -128,23 +116,24 @@ export function scoreFor(outcome, random = Math.random) {
 }
 
 // Average rating of the eleven slots, using the same rule as the Lineup page:
-// only cards he owns, one card per slot.
+// only cards he owns, one card per slot, whichever formation is set.
 export function lineupSummary(state, cards) {
   const players = new Map(playerCards(cards).map((card) => [card.id, card]));
   const owned = new Set(state.ownedCardIds);
   const lineup =
     state.lineup && typeof state.lineup === "object" ? state.lineup : {};
   const picked = [];
+  const seen = new Set();
 
-  SLOT_IDS.forEach((slotId) => {
-    const cardId = lineup[slotId];
-    if (!Number.isInteger(cardId)) return;
+  Object.values(lineup).forEach((cardId) => {
+    if (picked.length >= XI_SLOTS) return;
+    if (!Number.isInteger(cardId) || seen.has(cardId)) return;
     if (!owned.has(cardId)) return;
 
     const card = players.get(cardId);
     if (!card) return;
-    if (picked.some((item) => item.id === card.id)) return;
 
+    seen.add(cardId);
     picked.push(card);
   });
 
@@ -152,8 +141,8 @@ export function lineupSummary(state, cards) {
 
   return {
     filled: picked.length,
-    total: SLOT_IDS.length,
-    complete: picked.length === SLOT_IDS.length,
+    total: XI_SLOTS,
+    complete: picked.length === XI_SLOTS,
     overall: picked.length > 0 ? round1(total / picked.length) : 0,
   };
 }
