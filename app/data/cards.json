@@ -430,5 +430,140 @@
     "type": "unique",
     "image": "cards/nover.jpg",
     "rewardOnly": true
+  },
+  {
+    "id": 49,
+    "name": "Ruud Gullit",
+    "club": "AC Milan",
+    "position": "CMF",
+    "rating": 105,
+    "type": "unique",
+    "image": "cards/ruud%20gullit.jpg"
+  },
+  {
+    "id": 50,
+    "name": "Marten",
+    "club": "Real Madrid",
+    "position": "CM",
+    "rating": 106,
+    "type": "unique",
+    "image": "cards/marten.jpg"
+  },
+  {
+    "id": 51,
+    "name": "Marcel Desailly",
+    "club": "Chelsea",
+    "position": "CB",
+    "rating": 107,
+    "type": "unique",
+    "image": "cards/marcel%20desailly.jpg"
+  },
+  {
+    "id": 52,
+    "name": "Davies",
+    "club": "Bayern Munich",
+    "position": "LB",
+    "rating": 106,
+    "type": "unique",
+    "image": "cards/davies.jpg"
+  },
+  {
+    "id": 53,
+    "name": "Jorrel Hato",
+    "club": "Chelsea",
+    "position": "LB",
+    "rating": 84,
+    "type": "basic",
+    "image": "cards/jorrel%20hato.jpg"
+  },
+  {
+    "id": 54,
+    "name": "Rodrigo Mora",
+    "club": "AS Roma",
+    "position": "AMF",
+    "rating": 84,
+    "type": "basic",
+    "image": "cards/rodrigo%20mora.jpg"
+  },
+  {
+    "id": 55,
+    "name": "Ibrahim Maza",
+    "club": "Bayer Leverkusen",
+    "position": "AMF",
+    "rating": 83,
+    "type": "basic",
+    "image": "cards/ibrahim%20maza.jpg"
+  },
+  {
+    "id": 56,
+    "name": "Quentin Ndjantou",
+    "club": "Paris Saint-Germain",
+    "position": "LWF",
+    "rating": 80,
+    "type": "basic",
+    "image": "cards/quentin%20ndjantou.jpg"
+  },
+  {
+    "id": 57,
+    "name": "Ifeanyi Ndukwe",
+    "club": "Levante UD",
+    "position": "CB",
+    "rating": 80,
+    "type": "basic",
+    "image": "cards/ifeanyi%20ndukwe.jpg"
+  },
+  {
+    "id": 58,
+    "name": "C. Kostoulas",
+    "club": "Brighton",
+    "position": "CF",
+    "rating": 84,
+    "type": "basic",
+    "image": "cards/c%20kostoulas.jpg"
+  },
+  {
+    "id": 59,
+    "name": "Nicolò Fagioli",
+    "club": "Fiorentina",
+    "position": "CMF",
+    "rating": 85,
+    "type": "basic",
+    "image": "cards/nicolo%20fagioli.jpg"
+  },
+  {
+    "id": 60,
+    "name": "Alan Varela",
+    "club": "FC Porto",
+    "position": "DMF",
+    "rating": 85,
+    "type": "basic",
+    "image": "cards/alan%20varela.jpg"
+  },
+  {
+    "id": 61,
+    "name": "Adam Wharton",
+    "club": "Crystal Palace",
+    "position": "DMF",
+    "rating": 86,
+    "type": "basic",
+    "image": "cards/adam%20wharton.jpg"
+  },
+  {
+    "id": 62,
+    "name": "Jorthy Mokio",
+    "club": "Ajax",
+    "position": "DMF",
+    "rating": 82,
+    "type": "basic",
+    "image": "cards/jorthy%20mokio.jpg"
+  },
+  {
+    "id": 63,
+    "name": "Joane Gadou",
+    "club": "Borussia Dortmund",
+    "position": "CB",
+    "rating": 80,
+    "type": "basic",
+    "image": "cards/joane%20gadou.jpg"
   }
 ]

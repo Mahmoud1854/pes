@@ -49,6 +49,7 @@ function packageMark(pack) {
 function packageLabel(pack) {
   if (pack.id === "real_madrid") return "Madrid pack";
   if (pack.id === "barcelona") return "Barcelona pack";
+  if (pack.id === "legends_1") return "Legends pack";
   return pack.name;
 }
 
