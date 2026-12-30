@@ -50,6 +50,7 @@ function packageLabel(pack) {
   if (pack.id === "real_madrid") return "Madrid pack";
   if (pack.id === "barcelona") return "Barcelona pack";
   if (pack.id === "legends_1") return "Legends pack";
+  if (pack.id === "new_year") return "New Year pack";
   return pack.name;
 }
 

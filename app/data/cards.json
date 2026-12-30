@@ -595,5 +595,86 @@
     "type": "unique",
     "exchangeOnly": true,
     "image": "cards/william%20pacho.jpg"
+  },
+  {
+    "id": 67,
+    "name": "Jude Bellingham",
+    "club": "England",
+    "position": "AMF",
+    "rating": 108,
+    "type": "unique",
+    "image": "cards/newyear-bellingham.jpg"
+  },
+  {
+    "id": 68,
+    "name": "Neymar Jr",
+    "club": "Brazil",
+    "position": "LMF",
+    "rating": 106,
+    "type": "unique",
+    "image": "cards/newyear-neymar.jpg"
+  },
+  {
+    "id": 69,
+    "name": "Lionel Messi",
+    "club": "Barcelona",
+    "position": "RWF",
+    "rating": 109,
+    "type": "unique",
+    "image": "cards/newyear-messi.jpg"
+  },
+  {
+    "id": 70,
+    "name": "Tagawa Tomoki",
+    "club": "Hokkaido Consadole Sapporo",
+    "position": "GK",
+    "rating": 86,
+    "type": "basic",
+    "image": "cards/newyear-tagawa.jpg"
+  },
+  {
+    "id": 71,
+    "name": "Obata Yuma",
+    "club": "Avispa Fukuoka",
+    "position": "GK",
+    "rating": 82,
+    "type": "basic",
+    "image": "cards/newyear-obata.jpg"
+  },
+  {
+    "id": 72,
+    "name": "Takahashi Travis",
+    "club": "Cerezo Osaka",
+    "position": "CB",
+    "rating": 81,
+    "type": "basic",
+    "image": "cards/newyear-takahashi.jpg"
+  },
+  {
+    "id": 73,
+    "name": "Suzuki Daichi",
+    "club": "Sagan Tosu",
+    "position": "CF",
+    "rating": 85,
+    "type": "basic",
+    "image": "cards/newyear-suzuki.jpg"
+  },
+  {
+    "id": 74,
+    "name": "Nishihara Motoki",
+    "club": "Mito Hollyhock",
+    "position": "LMF",
+    "rating": 86,
+    "type": "basic",
+    "image": "cards/newyear-nishihara.jpg"
+  },
+  {
+    "id": 75,
+    "name": "Nakano Shinya",
+    "club": "Gamba Osaka",
+    "position": "LB",
+    "rating": 82,
+    "type": "basic",
+    "image": "cards/newyear-nakano.jpg"
   }
 ]

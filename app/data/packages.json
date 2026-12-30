@@ -119,5 +119,23 @@
       62,
       63
     ]
+  },
+  {
+    "id": "new_year",
+    "name": "New Year",
+    "price": 90,
+    "kind": "random",
+    "oneTime": false,
+    "cardIds": [
+      67,
+      68,
+      69,
+      70,
+      71,
+      72,
+      73,
+      74,
+      75
+    ]
   }
 ]
