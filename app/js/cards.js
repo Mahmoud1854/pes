@@ -78,22 +78,55 @@ export function welcomeCard(cards) {
   );
 }
 
+// Odds for one open of a random pack. A pack that lists coach cards (see
+// managerIds in packages.json) gives them their own share of the draw first;
+// the rest of the open is the usual unique/basic split. Managers never come
+// out of a pack that does not list them.
+export const PACK_ODDS = {
+  coach: 0.1,
+  unique: 0.2,
+};
+
 export function pickPackCard(
   cards,
   ownedIds = new Set(),
-  random = Math.random
+  random = Math.random,
+  coachCards = []
 ) {
   // Reward cards (division prizes) and exchange-only players never come out of
   // a pack: those cards are earned by playing or bought in the Exchanges.
-  const players = playerCards(cards).filter(
-    (card) => card.rewardOnly !== true && card.exchangeOnly !== true
+  const eligible = (list) =>
+    list.filter(
+      (card) => card.rewardOnly !== true && card.exchangeOnly !== true
+    );
+
+  const coaches = eligible(coachCards).filter(
+    (card) => card.type === "manager"
   );
+  const unownedCoaches = coaches.filter((card) => !ownedIds.has(card.id));
+
+  const players = eligible(playerCards(cards));
   const unowned = players.filter((card) => !ownedIds.has(card.id));
+
+  // The pack closes only when every card is collected, so a pack whose players
+  // are all owned still owes the player the coaches it has left.
+  if (unowned.length === 0 && unownedCoaches.length > 0) {
+    return (
+      unownedCoaches[Math.floor(random() * unownedCoaches.length)] ?? null
+    );
+  }
+
+  if (unownedCoaches.length > 0 && random() < PACK_ODDS.coach) {
+    return (
+      unownedCoaches[Math.floor(random() * unownedCoaches.length)] ?? null
+    );
+  }
+
   const source = unowned.length > 0 ? unowned : players;
 
   const unique = uniqueCards(source);
   const basic = basicCards(source);
-  const wantUnique = random() < 0.2;
+  const wantUnique = random() < PACK_ODDS.unique;
 
   const pool =
     wantUnique && unique.length > 0

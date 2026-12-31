@@ -649,7 +649,8 @@ function openManagerPicker() {
     usedIds: new Set(),
     removeLabel: "Remove manager",
     emptyTitle: "You don't own a manager yet.",
-    emptyHint: "Managers come from the Real Madrid and Barcelona packages.",
+    emptyHint:
+      "Managers come from the Real Madrid and Barcelona packages, or the New Year pack.",
     emptyAction: { label: "Visit the store", href: "./store.html" },
     onPick: (cardId) => assignManager(cardId),
     onRemove: () => clearManager(),

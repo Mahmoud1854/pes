@@ -87,7 +87,7 @@ function renderCollection() {
                 </h2>
               </div>
               <p class="collection-section__text">
-                ${ownedManagers} of ${managers.length} collected. Managers come only from club packages and do not count toward the player total.
+                ${ownedManagers} of ${managers.length} collected. Managers come only from club packages and the New Year pack, and do not count toward the player total.
               </p>
             </header>
 

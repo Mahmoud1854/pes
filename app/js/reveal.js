@@ -20,7 +20,9 @@ export function showReveal({
 
   const trigger = document.activeElement;
   const isUnique = card.type === "unique";
-  const typeLabel = sourceLabel ?? (isUnique ? "Unique" : "Basic");
+  const isManager = card.type === "manager";
+  const typeLabel =
+    sourceLabel ?? (isManager ? "Manager" : isUnique ? "Unique" : "Basic");
 
   const actionsHtml = actions
     .map((action, index) => {
@@ -64,7 +66,9 @@ export function showReveal({
         ${escapeHtml(typeLabel)}
       </p>
 
-      <div class="reveal__card-shell ${isUnique ? "is-unique" : ""}">
+      <div class="reveal__card-shell ${isUnique ? "is-unique" : ""} ${
+        isManager ? "is-manager" : ""
+      }">
         <div class="reveal__card" data-reveal-card>
           <div class="reveal__face reveal__face--back card-back">
             <span class="card-back__ring"></span>
@@ -74,7 +78,11 @@ export function showReveal({
           <div class="reveal__face reveal__face--front">
             <img
               src="${cardImageUrl(card)}"
-              alt="${escapeHtml(card.name)}, ${escapeHtml(card.club)}, ${escapeHtml(card.position)}, rated ${card.rating}"
+              alt="${
+                isManager
+                  ? `${escapeHtml(card.name)}, manager of ${escapeHtml(card.club)}`
+                  : `${escapeHtml(card.name)}, ${escapeHtml(card.club)}, ${escapeHtml(card.position)}, rated ${card.rating}`
+              }"
               width="470"
               height="660"
             />
@@ -85,7 +93,11 @@ export function showReveal({
       <div class="reveal__info">
         <h2 class="reveal__name" id="reveal-title">${escapeHtml(card.name)}</h2>
         <p class="reveal__meta">
-          ${escapeHtml(card.club)} · ${escapeHtml(card.position)} · <strong>${card.rating}</strong>
+          ${
+            isManager
+              ? `${escapeHtml(card.club)} · Manager`
+              : `${escapeHtml(card.club)} · ${escapeHtml(card.position)} · <strong>${card.rating}</strong>`
+          }
         </p>
         <p
           class="reveal__status ${isNew ? "is-new" : "is-duplicate"}"

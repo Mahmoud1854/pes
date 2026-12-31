@@ -676,5 +676,19 @@
     "rating": 82,
     "type": "basic",
     "image": "cards/newyear-nakano.jpg"
+  },
+  {
+    "id": 76,
+    "name": "Mikel Arteta",
+    "club": "Arsenal",
+    "type": "manager",
+    "image": "cards/mikel%20arteta%20%28manager%29.jpg"
+  },
+  {
+    "id": 77,
+    "name": "Pep Guardiola",
+    "club": "Manchester City",
+    "type": "manager",
+    "image": "cards/pep%20guardiola%20%28manager%29.jpg"
   }
 ]

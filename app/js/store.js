@@ -1,4 +1,4 @@
-import { loadCards, pickPackCard, escapeHtml } from "./cards.js";
+import { loadCards, pickPackCard, escapeHtml, PACK_ODDS } from "./cards.js";
 import { loadPackages } from "./packages.js";
 import { loadState, updateState } from "./storage.js";
 import { initSharedUI, refreshCoinDisplay } from "./ui.js";
@@ -81,6 +81,42 @@ function renderStore() {
   });
 }
 
+// A random pack draws from the players it lists, plus any coach cards named in
+// managerIds. Packs without managerIds never hand out a manager.
+function packPools(pack) {
+  const ids =
+    Array.isArray(pack.cardIds) && pack.cardIds.length > 0
+      ? pack.cardIds
+      : null;
+  const listed = ids
+    ? app.cards.filter((card) => ids.includes(card.id))
+    : app.cards;
+  const managerIds = Array.isArray(pack.managerIds) ? pack.managerIds : [];
+
+  return {
+    players: listed.filter((card) => card.type !== "manager"),
+    coaches: app.cards.filter(
+      (card) => card.type === "manager" && managerIds.includes(card.id)
+    ),
+  };
+}
+
+// The coach share comes out of the open first; the rest is the usual split.
+// A pack with no coaches keeps the plain 20/80 odds.
+function playerOdds(coachShare = 0) {
+  const rest = Math.round((1 - coachShare) * 100);
+  const unique = Math.round(rest * PACK_ODDS.unique);
+  return { unique, basic: rest - unique };
+}
+
+function renderCoachOdds() {
+  return `
+          <li class="store-odds store-odds--coach">
+            <span>Coach card</span>
+            <strong>${Math.round(PACK_ODDS.coach * 100)}%</strong>
+          </li>`;
+}
+
 function renderRandomPackage(pack, state) {
   const canAfford = state.coins >= pack.price;
   const shortfall = pack.price - state.coins;
@@ -88,16 +124,14 @@ function renderRandomPackage(pack, state) {
   const mark = isCollege ? "FF" : packageMark(pack);
   const label = isCollege ? "Friends pack" : packageLabel(pack);
 
-  const pool =
-    pack.cardIds && pack.cardIds.length > 0
-      ? app.cards.filter((card) => pack.cardIds.includes(card.id))
-      : app.cards;
-  const hasUnowned = pool.some(
+  const { players: pool, coaches } = packPools(pack);
+  const hasUnowned = [...pool, ...coaches].some(
     (card) => !state.ownedCardIds.includes(card.id)
   );
   const uniqueInPool = pool.filter((card) => card.type === "unique").length;
   const basicInPool = pool.filter((card) => card.type === "basic").length;
   const hasMixedOdds = uniqueInPool > 0 && basicInPool > 0;
+  const odds = playerOdds(coaches.length > 0 ? PACK_ODDS.coach : 0);
 
   return `
     <article class="store-panel package-card" data-package="${escapeHtml(pack.id)}">
@@ -116,17 +150,18 @@ function renderRandomPackage(pack, state) {
         ${
           hasMixedOdds
             ? `<ul class="store-panel__odds" aria-label="Drop odds">
+          ${coaches.length > 0 ? renderCoachOdds() : ""}
           <li class="store-odds store-odds--unique">
             <span>Unique card</span>
-            <strong>20%</strong>
+            <strong>${odds.unique}%</strong>
           </li>
           <li class="store-odds store-odds--basic">
             <span>Basic card</span>
-            <strong>80%</strong>
+            <strong>${odds.basic}%</strong>
           </li>
         </ul>`
             : `<ul class="package-facts">
-          <li><span>Players in pack</span><strong>${pool.length}</strong></li>
+          <li><span>${coaches.length > 0 ? "Cards" : "Players"} in pack</span><strong>${pool.length + coaches.length}</strong></li>
           <li><span>Per open</span><strong>1 random card</strong></li>
         </ul>`
         }
@@ -319,11 +354,8 @@ function openPack(packageId) {
     return;
   }
 
-  const pool =
-    pack.cardIds && pack.cardIds.length > 0
-      ? app.cards.filter((card) => pack.cardIds.includes(card.id))
-      : app.cards;
-  const unowned = pool.filter(
+  const { players: pool, coaches } = packPools(pack);
+  const unowned = [...pool, ...coaches].filter(
     (card) => !current.ownedCardIds.includes(card.id)
   );
   if (unowned.length === 0) {
@@ -333,7 +365,9 @@ function openPack(packageId) {
 
   const card = pickPackCard(
     pool,
-    new Set(current.ownedCardIds)
+    new Set(current.ownedCardIds),
+    Math.random,
+    coaches
   );
   if (!card) return;
 

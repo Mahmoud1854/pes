@@ -1358,6 +1358,15 @@ button {
   color: var(--gold-ink);
 }
 
+.store-odds--coach {
+  border-color: var(--gold-line);
+  background: var(--gold-soft);
+}
+
+.store-odds--coach strong {
+  color: var(--gold-ink);
+}
+
 .store-odds--basic strong {
   color: var(--green-ink);
 }
@@ -1563,6 +1572,20 @@ button {
   content: "";
   filter: blur(8px);
   animation: unique-pulse 2s ease-in-out infinite;
+}
+
+.reveal__card-shell.is-manager::before {
+  position: absolute;
+  z-index: -1;
+  inset: -14px;
+  border-radius: 26px;
+  background: radial-gradient(
+    circle,
+    rgba(240, 199, 94, 0.4),
+    rgba(201, 138, 16, 0) 70%
+  );
+  content: "";
+  filter: blur(8px);
 }
 
 .reveal__card {
